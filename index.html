@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ücretsiz Wifi?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: şakacı, öğrenci işi, "yakaladık seni" tonu
+   IDEA: telefonun wifi bağlantı ekranı çöküyor, yerine etkinlik afişi patlıyor
+   PICTURE: dev wifi simgesi -> Tesla bobini şimşeğiyle parçalanıyor, ardından dev tarih
+   COLOUR and TYPE: gece siyahı zemin, elektrik sarısı, mercan kırmızı; Anton + Rubik
+   LAYOUT: tek sütun, telefon öncelikli; büyük tarih, aktivite listesi, paylaş butonu */
+:root{color-scheme:dark;--bg:#0c0d10;--ink:#f6f3ea;--y:#ffd400;--r:#ff5a3c;--mut:#a9a8a2;--card:#17191e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.hide{display:none!important}
+
+/* --- Sahne 1: sahte bağlantı --- */
+#fake{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:#f2f2f4;color:#1b1c20;z-index:5;transition:opacity .25s}
+#fake .net{width:min(360px,100%);background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px #0001}
+#fake .net b{flex:1;font-weight:600}
+#fake .net small{color:#777}
+.wf{width:150px;height:110px}
+.wf path{fill:none;stroke:#c9c9cf;stroke-width:12;stroke-linecap:round}
+.wf circle{fill:#c9c9cf}
+.wf .on{stroke:#2f6bff;fill:none}.wf circle.on{fill:#2f6bff}
+#msg{font-size:20px;font-weight:600;text-align:center;min-height:2.6em}
+.bar{width:min(360px,100%);height:10px;border-radius:9px;background:#dcdce2;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#2f6bff;transition:width .2s linear}
+#fake.err{background:#1b1c20;color:#fff}
+#fake.err .bar i{background:var(--r)}
+#fake.shake{animation:sh .35s 2}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#skip{position:absolute;bottom:20px;background:none;border:0;color:#888;font-size:14px;padding:12px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+#flash.go{animation:fl .6s}
+@keyframes fl{0%,40%{opacity:1}100%{opacity:0}}
+
+/* --- Sahne 2: davet --- */
+main{max-width:620px;margin:0 auto}
+.hero{position:relative;padding:44px 20px 28px;overflow:hidden}
+.bolt{position:absolute;right:-20px;top:-10px;width:62%;max-width:300px;opacity:.95;pointer-events:none}
+.bolt path{fill:var(--y)}
+.kick{display:inline-block;background:var(--r);color:#fff;font-weight:800;padding:6px 12px;border-radius:8px;transform:rotate(-3deg);font-size:15px}
+h1{font:400 clamp(64px,22vw,128px)/.9 Anton,Impact,sans-serif;margin:16px 0 8px;letter-spacing:.5px;text-transform:uppercase;position:relative}
+h1 s{text-decoration-color:var(--r);text-decoration-thickness:10px}
+.lead{font-size:clamp(19px,5vw,23px);font-weight:600;max-width:24em;margin:0;position:relative}
+.lead em{font-style:normal;color:var(--y)}
+
+.when{margin:8px 16px 0;background:var(--y);color:#111;border-radius:22px;padding:22px 20px;display:grid;gap:4px;transform:rotate(-1.2deg);box-shadow:8px 8px 0 var(--r)}
+.when .d{font:400 clamp(54px,17vw,92px)/.9 Anton,Impact,sans-serif;text-transform:uppercase}
+.when .t{font:400 clamp(30px,9vw,46px)/1 Anton,Impact,sans-serif}
+.when .p{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center;margin-top:6px}
+.when svg{width:22px;height:22px;flex:none}
+
+.sec{padding:40px 20px 8px}
+h2{font:400 34px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 16px;text-wrap:balance}
+.list{display:grid;gap:12px}
+.it{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;border:1px solid #ffffff12}
+.it svg{width:56px;height:56px}
+.it b{display:block;font-size:18px}
+.it span{color:var(--mut);font-size:15px}
+
+.pw{margin:28px 20px 0;border:3px dashed var(--y);border-radius:18px;padding:18px;text-align:center}
+.pw small{color:var(--mut);display:block}
+.pw strong{font:400 40px/1.1 Anton,Impact,sans-serif;color:var(--y);letter-spacing:1px}
+
+.next{margin:28px 20px 0;padding:16px 18px;background:#ff5a3c22;border-left:6px solid var(--r);border-radius:10px}
+.next b{color:var(--r)}
+
+.acts{display:grid;gap:10px;padding:28px 20px 12px}
+.btn{min-height:54px;border-radius:14px;border:0;font-weight:800;font-size:17px;padding:14px}
+.b1{background:var(--r);color:#fff}
+.b2{background:transparent;color:var(--ink);border:2px solid #ffffff30}
+.btn:focus-visible,#skip:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+#toast{text-align:center;color:var(--y);font-weight:600;min-height:1.5em}
+footer{padding:12px 20px 48px;color:var(--mut);font-size:14px;text-align:center}
+
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="fake" role="status" aria-live="polite">
+  <div class="net">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0" stroke="#2f6bff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="12" cy="19.5" r="1.6" fill="#2f6bff"/></svg>
+    <b>Ücretsiz_Wifi</b><small>Açık ağ</small>
+  </div>
+  <svg class="wf" viewBox="0 0 150 110" aria-hidden="true">
+    <path id="a3" d="M10 45a92 92 0 0 1 130 0"/>
+    <path id="a2" d="M32 66a60 60 0 0 1 86 0"/>
+    <path id="a1" d="M54 86a28 28 0 0 1 42 0"/>
+    <circle id="a0" cx="75" cy="100" r="8"/>
+  </svg>
+  <div id="msg">Bağlanılıyor…</div>
+  <div class="bar"><i id="prog"></i></div>
+  <button id="skip">Geç ›</button>
+</div>
+<div id="flash"></div>
+
+<main id="real" class="hide">
+  <section class="hero">
+    <svg class="bolt" viewBox="0 0 200 260" aria-hidden="true"><path d="M120 0 30 150h60L60 260 175 95h-64L150 0z"/></svg>
+    <span class="kick pop">Yakalandın 😏</span>
+    <h1 class="pop d1"><s>Wifi</s><br>yok.</h1>
+    <p class="lead pop d2">Ama <em>Tesla bobini, drone, sıvı azot</em> ve bedava <em>pasta–börek</em> var. Bundan iyi bağlantı mı olur?</p>
+  </section>
+
+  <div class="when pop d3">
+    <div class="d">4 Aralık Cuma</div>
+    <div class="t">Saat 14.00</div>
+    <div class="p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.2 7-12.5A7 7 0 0 0 5 9.5C5 14.8 12 22 12 22z" fill="#111"/><circle cx="12" cy="9.5" r="2.6" fill="#ffd400"/></svg>Mühendislik Dekanlığı Fuaye Alanı</div>
+  </div>
+
+  <section class="sec">
+    <h2>Seni neler bekliyor?</h2>
+    <div class="list">
+      <div class="it">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#ffd40022"/><path d="M31 8 18 30h9l-4 18 15-24h-9l4-16z" fill="#ffd400"/></svg>
+        <div><b>Bilim Sokağı</b><span>Tesla bobini, drone, robotik ve sıvı azot deneyleri</span></div>
+      </div>
+      <div class="it">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#ff5a3c22"/><rect x="22" y="10" width="12" height="22" rx="6" fill="#ff5a3c"/><path d="M16 26a12 12 0 0 0 24 0M28 38v8M21 46h14" stroke="#ff5a3c" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+        <div><b>Konuk Konuşmacılar</b><span>Akademiden ve sektörden konuklarla söyleşi</span></div>
+      </div>
+      <div class="it">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#ffd40022"/><rect x="12" y="13" width="32" height="26" rx="4" fill="none" stroke="#ffd400" stroke-width="3.5"/><path d="M19 22h8M19 29h14M31 45l9-9 4 4-9 9h-4z" stroke="#ffd400" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><b>Geleceğe Miras Bırakma</b><span>Geleceği değiştirecek fikrini panoya yaz, güne imzanı bırak</span></div>
+      </div>
+      <div class="it">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#ff5a3c22"/><path d="M13 26h26v6a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z" fill="#ff5a3c"/><path d="M39 29h3a4 4 0 0 1 0 8h-4" stroke="#ff5a3c" stroke-width="3.5" fill="none"/><path d="M20 12c-2 3 2 5 0 8M27 12c-2 3 2 5 0 8M34 12c-2 3 2 5 0 8" stroke="#ff5a3c" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        <div><b>İkramlar Bizden</b><span>Pasta, börek ve içecek. Eğlenmesi sizden!</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pw">
+    <small>Bu arada wifi şifresini soracaksan:</small>
+    <strong>B0REK2026</strong>
+    <small>(Çalışmıyor. Ama börek gerçek.)</small>
+  </div>
+
+  <div class="next"><b>Ertesi gün de kaçırma:</b> 5 Aralık'ta Geleneksel Mühendislik Ruhu Yürüyüşü var. 🔥</div>
+
+  <div class="acts">
+    <button class="btn b1" id="share">Arkadaşını da kandır: linki kopyala</button>
+    <button class="btn b2" id="again">Şakayı baştan izle</button>
+    <div id="toast" aria-live="polite"></div>
+  </div>
+
+  <footer>Katkılarıyla: Altunkaya Group of Companies · Zafer Tekstil Sanayi ve Ticaret A.Ş.</footer>
+</main>
+
+<script>
+{
+  const fake=document.getElementById('fake'),real=document.getElementById('real'),
+        msg=document.getElementById('msg'),prog=document.getElementById('prog'),
+        flash=document.getElementById('flash'),arcs=['a0','a1','a2','a3'].map(i=>document.getElementById(i));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers=[],tick=null,done=false;
+  const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+
+  function reveal(){
+    if(done)return;done=true;
+    timers.forEach(clearTimeout);clearInterval(tick);
+    flash.classList.remove('go');void flash.offsetWidth;flash.classList.add('go');
+    fake.classList.add('hide');real.classList.remove('hide');
+    real.querySelectorAll('.pop').forEach(e=>{e.style.animation='none';void e.offsetWidth;e.style.animation=''});
+    window.scrollTo(0,0);
+  }
+
+  function run(){
+    done=false;timers=[];
+    fake.className='';real.classList.add('hide');
+    msg.textContent='Bağlanılıyor…';prog.style.width='0';
+    arcs.forEach(a=>a.classList.remove('on'));
+    if(reduce){reveal();return}
+    let n=0;
+    tick=setInterval(()=>{arcs.forEach((a,i)=>a.classList.toggle('on',i<=n%4));n++},260);
+    const steps=[[300,22,'Bağlanılıyor…'],[900,48,'IP adresi alınıyor…'],[1500,76,'Neredeyse tamam…'],[2100,99,'Son bir saniye…']];
+    steps.forEach(([t,w,m])=>at(t,()=>{prog.style.width=w+'%';msg.textContent=m}));
+    at(3000,()=>{clearInterval(tick);arcs.forEach(a=>a.classList.remove('on'));
+      fake.classList.add('err','shake');msg.textContent='Bağlantı kurulamadı ⚡ Hata 404: Wifi bulunamadı';});
+    at(4400,()=>{msg.textContent='…ama senin için daha iyi bir şey bulduk.'});
+    at(5600,reveal);
+  }
+
+  document.getElementById('skip').addEventListener('click',reveal);
+  document.getElementById('again').addEventListener('click',run);
+  document.getElementById('share').addEventListener('click',async()=>{
+    const t=document.getElementById('toast');
+    try{await navigator.clipboard.writeText(location.href);t.textContent='Link kopyalandı! Şimdi kurbanını seç 😈'}
+    catch(e){t.textContent='Kopyalanamadı, adres çubuğundaki linki paylaşabilirsin.'}
+  });
+  run();
+}
+</script>
+</body>
+</html>
